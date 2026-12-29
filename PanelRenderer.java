@@ -26,6 +26,7 @@ class PanelRenderer extends TileEntitySpecialRenderer<TilePanel> {
         GlStateManager.rotate(-state.getValue(BlockPanel.FACING).getHorizontalAngle(), 0F, 1F, 0F);
         GlStateManager.disableCull();
         if (block.garage) garage(te.getPos(), block, p);
+        else if (block.sliding) sliding(te.getPos(), block, state.getValue(BlockPanel.FLIP), p);
         else door(te.getPos(), block, state.getValue(BlockPanel.FLIP), p);
         GlStateManager.enableCull();
         GlStateManager.popMatrix();
@@ -54,6 +55,26 @@ class PanelRenderer extends TileEntitySpecialRenderer<TilePanel> {
         if (lower) { // ручки с обеих сторон у свободного края
             double hx = flip ? -0.38 : 0.28;
             box(metal, hx, 0.82, front - 0.06, hx + 0.1, 0.9, back + 0.06);
+        }
+    }
+
+    /** Стеклянная створка в тонкой металлической раме уезжает вбок. */
+    private void sliding(BlockPos pos, BlockPanel block, boolean flip, float p) {
+        GlStateManager.translate((flip ? 0.875 : -0.875) * p, 0, 0);
+        TextureAtlasSprite metal = sprite("minecraft:blocks/iron_block");
+        boolean lower = getWorld().getBlockState(pos.up()).getBlock() == block;
+        double z1 = -0.0625, z2 = 0.0625;
+
+        box(metal, -0.5, 0, z1, -0.4375, 1, z2);
+        box(metal, 0.4375, 0, z1, 0.5, 1, z2);
+        if (lower) box(metal, -0.4375, 0, z1, 0.4375, 0.0625, z2);
+        else box(metal, -0.4375, 0.9375, z1, 0.4375, 1, z2);
+        box(sprite("minecraft:blocks/glass"), -0.4375, lower ? 0.0625 : 0, -0.015,
+                0.4375, lower ? 1 : 0.9375, 0.015);
+
+        if (lower) { // ручка у свободного края
+            double hx = flip ? -0.4 : 0.34;
+            box(metal, hx, 0.7, z1 - 0.04, hx + 0.06, 1, z2 + 0.04);
         }
     }
 

@@ -21,7 +21,10 @@ public class ClientSide {
         // блоки рисует PanelRenderer, поэтому файлы моделей им не нужны
         ModelLoader.setCustomStateMapper(SmartDoors.DOOR, block -> Collections.emptyMap());
         ModelLoader.setCustomStateMapper(SmartDoors.GARAGE, block -> Collections.emptyMap());
+        ModelLoader.setCustomStateMapper(SmartDoors.SLIDING, block -> Collections.emptyMap());
         // значки в инвентаре берём из игры
+        ModelLoader.setCustomModelResourceLocation(SmartDoors.SLIDING_ITEM, 0,
+                new ModelResourceLocation("minecraft:glass_pane", "inventory"));
         ModelLoader.setCustomModelResourceLocation(SmartDoors.DOOR_ITEM, 0,
                 new ModelResourceLocation("minecraft:spruce_door", "inventory"));
         ModelLoader.setCustomModelResourceLocation(SmartDoors.GARAGE_ITEM, 0,

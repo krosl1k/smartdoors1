@@ -36,15 +36,21 @@ class BlockPanel extends Block {
     static final PropertyBool OPEN = PropertyBool.create("open");
     static final PropertyBool FLIP = PropertyBool.create("flip");
     final boolean garage;
+    final boolean sliding;
 
     BlockPanel(String name, boolean garage) {
         super(garage ? Material.IRON : Material.WOOD);
         this.garage = garage;
+        this.sliding = name.equals("sliding_door");
         setRegistryName(SmartDoors.MODID, name);
         setUnlocalizedName(SmartDoors.MODID + "." + name);
         setHardness(garage ? 3F : 2F);
         setSoundType(garage ? SoundType.METAL : SoundType.WOOD);
         setCreativeTab(CreativeTabs.REDSTONE);
+        if (sliding) {
+            setHardness(1F);
+            setSoundType(SoundType.GLASS);
+        }
         setLightOpacity(0);
         setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.SOUTH)
                 .withProperty(OPEN, false).withProperty(FLIP, false));
@@ -88,6 +94,11 @@ class BlockPanel extends Block {
     public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
         EnumFacing f = state.getValue(FACING);
         if (garage) return box(f, 0, 1, 0.4375, 0.5625);
+        if (sliding) {
+            if (!state.getValue(OPEN)) return box(f, 0, 1, 0.4375, 0.5625);
+            // от открытой створки остаётся узкий край, чтобы по нему можно было кликнуть
+            return state.getValue(FLIP) ? box(f, 0.875, 1, 0.4375, 0.5625) : box(f, 0, 0.125, 0.4375, 0.5625);
+        }
         if (!state.getValue(OPEN)) return box(f, 0, 1, 0, 0.1875);
         // открытая дверь стоит вдоль стороны с петлями
         return state.getValue(FLIP) ? box(f, 0.8125, 1, 0, 1) : box(f, 0, 0.1875, 0, 1);
@@ -105,7 +116,7 @@ class BlockPanel extends Block {
 
     @Override
     public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
-        if (garage && state.getValue(OPEN)) return NULL_AABB;
+        if ((garage || sliding) && state.getValue(OPEN)) return NULL_AABB;
         return getBoundingBox(state, world, pos);
     }
 

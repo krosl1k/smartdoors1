@@ -1,0 +1,32 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Build
+        run: |
+          V=1.12.2-14.23.5.2860
+          curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/$V/forge-$V-mdk.zip
+          unzip -q mdk.zip -d mdk
+          rm -rf mdk/src
+          J=mdk/src/main/java/com/example/doors
+          mkdir -p $J
+          find . -path ./mdk -prune -o -type f -name '*.java' -print | while read -r f; do
+            n=$(basename "$f" | sed -E 's/ *\([0-9]+\)//')
+            cp "$f" "$J/$n"
+          done
+          cd mdk
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+          mkdir ../out
+          cp build/libs/*.jar ../out/smartdoors-1.0.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartdoors-jar
+          path: out/*.jar
